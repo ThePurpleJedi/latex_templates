@@ -2,7 +2,7 @@
 %%
 %% A minimal Montpellier-like layout (one-line headline: "Section > Subsection"
 %% on the left, short talk title on the right; no sidebars, no navigation
-%% symbols). Colours follow the warm gruvbox-light palette of my website
+%% symbols). Colours follow the warm palette of my website
 %% (cosmic-latte canvas, parchment blocks, indigo links, gruvbox-dark for the
 %% dark slides); fonts follow Arguelles (Alegreya, Alegreya Sans; maths in the
 %% default Computer Modern).
@@ -12,11 +12,15 @@
 %%   \usetheme[<options>]{Gondolin}
 %%
 %% Options:
+%%   dark          the whole deck dark: custom night colours (navy canvas,
+%%                 cream text, amber accent), same layout and fonts; the title,
+%%                 divider and standout slides turn light (cosmic latte, ink)
 %%   sans          Alegreya Sans for body text (default: Alegreya serif)
 %%   accent=<c>    accent for bullets, links, example blocks, code keywords
 %%                 and divider labels, from gruvbox: indigo (default, the
 %%                 site's link colour), red, orange, yellow, green, aqua, blue,
-%%                 purple, or gray for no accent
+%%                 purple, or gray for no accent; or amber for a custom one.
+%%                 Default: gray, or amber with `dark`
 %%   nodividers    no dark divider slide at each \section
 %%   sectionpages  an outline slide at the start of every section
 %%   noframeno     no frame number in the bottom-right corner
@@ -45,7 +49,7 @@
 %% Single-file theme: colour, font, inner and outer parts are all below.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemeGondolin}[2026/11/18 v1.1 Montpellier layout, gruvbox-latte colours, Arguelles fonts]
+\ProvidesPackage{beamerthemeGondolin}[2026/11/25 v1.2 Montpellier layout, custom light/dark colours and some cool fonts]
 
 %% ---------------------------------------------------------------- options
 \newif\ifgondolin@sans
@@ -55,7 +59,9 @@
 \newif\ifgondolin@natbib      \gondolin@natbibtrue
 \newif\ifgondolin@backup
 \newif\ifgondolin@sharednumbering
-\def\gondolin@accent{gray}
+\newif\ifgondolin@dark
+\def\gondolin@accent{}
+\DeclareOptionBeamer{dark}{\gondolin@darktrue}
 \DeclareOptionBeamer{sans}{\gondolin@sanstrue}
 \DeclareOptionBeamer{noframeno}{\gondolin@framenofalse}
 \DeclareOptionBeamer{sectionpages}{\gondolin@sectionpagestrue}
@@ -64,6 +70,9 @@
 \DeclareOptionBeamer{sharednumbering}{\gondolin@sharednumberingtrue}
 \DeclareOptionBeamer{accent}{\def\gondolin@accent{#1}}
 \ProcessOptionsBeamer
+\ifx\gondolin@accent\@empty
+  \ifgondolin@dark\def\gondolin@accent{amber}\else\def\gondolin@accent{gray}\fi
+\fi
 
 \mode<presentation>
 
@@ -83,6 +92,7 @@
 \RequirePackage[osf]{AlegreyaSans}
 \RequirePackage[bb=px]{mathalpha}
 \RequirePackage[varqu,scaled=0.95]{zi4}   % Inconsolata for \ttfamily and code
+\RequirePackage{cinzel}                    % engraved capitals for the deck title and dividers
 \RequirePackage[nopatch=footnote]{microtype}
 
 \ifgondolin@sans
@@ -94,7 +104,7 @@
   \newcommand\gondolin@medium{\AlegreyaMedium}
 \fi
 
-\setbeamerfont{title}{family=\AlegreyaSansBlack,size=\LARGE}
+\setbeamerfont{title}{family=\cinzel,series=\bfseries,size=\LARGE}
 \setbeamerfont{subtitle}{family=\AlegreyaSansMedium,size=\Large}
 \setbeamerfont{author}{series=\bfseries,size=\large}
 \setbeamerfont{institute}{size=\small}
@@ -113,10 +123,30 @@
 \setbeamerfont{section in toc}{size=\large}
 \setbeamerfont{caption name}{family=\AlegreyaSans\scshape}
 \setbeamerfont{divider label}{family=\AlegreyaSans\scshape,size=\normalsize}
-\setbeamerfont{divider title}{family=\AlegreyaSansBlack,size=\huge}
+\setbeamerfont{divider title}{family=\cinzel,series=\bfseries,size=\huge}
 \setbeamerfont{note page}{size=\normalsize}
 
 %% ---------------------------------------------------------------- colours
+\ifgondolin@dark
+%% `dark`: Same names as the light palette; "latte" is the canvas, which here is navy.
+\definecolor{gondolin-latte}{HTML}{111B30}      % canvas (TARDIS navy)
+\definecolor{gondolin-card}{HTML}{172338}       % block bodies, code
+\definecolor{gondolin-parchment}{HTML}{1F2D48}  % block titles
+\definecolor{gondolin-inner}{HTML}{31415F}      % rules
+\definecolor{gondolin-muted}{HTML}{9A8F78}      % head/foot, captions, comments
+\definecolor{gondolin-offfg}{HTML}{CDBF9E}      % secondary text
+\definecolor{gondolin-fg}{HTML}{E9DCB8}         % body text (Fellowship cream)
+\definecolor{gondolin-strong}{HTML}{FFF8E7}     % titles, structure (cosmic latte)
+\definecolor{gondolin-red}{HTML}{D46A4E}        % alerts (wax seal)
+\definecolor{gondolin-green}{HTML}{7FAF9A}      % code strings (sea green)
+%% Title, divider and standout slides are the inverse here: cosmic latte with
+%% ink text, so a dark deck isn't dark throughout. ("night" = those slides.)
+\definecolor{gondolin-night}{HTML}{FFF8E7}      % title, divider, standout slides
+\definecolor{gondolin-night-soft}{HTML}{625649} % secondary text on those
+\definecolor{gondolin-night-dim}{HTML}{7C6F64}  % tertiary text on those
+\definecolor{gondolin-ondark}{HTML}{232136}     % main text on those (ink)
+\definecolor{gondolin-onaccent}{HTML}{1A1206}   % text on accent- and red-titled blocks
+\else
 %% The light palette of my site (gruvbox-light, warmed) on a cosmic-latte
 %% canvas; dark slides use the site's gruvbox-dark palette.
 \definecolor{gondolin-latte}{HTML}{FFF8E7}      % canvas (cosmic latte)
@@ -132,6 +162,9 @@
 \definecolor{gondolin-night}{HTML}{201D1D}      % dark slides
 \definecolor{gondolin-night-soft}{HTML}{BDAE93} % secondary text on dark
 \definecolor{gondolin-night-dim}{HTML}{928374}  % tertiary text on dark
+\colorlet{gondolin-ondark}{gondolin-latte}      % main text on dark slides
+\colorlet{gondolin-onaccent}{gondolin-latte}    % text on accent- and red-titled blocks
+\fi
 
 %% Accents: {light}{on dark}, gruvbox-light / gruvbox-dark pairs.
 \newcommand\gondolin@defaccent[3]{%
@@ -147,11 +180,23 @@
 \gondolin@defaccent{blue}{076678}{83A598}
 \gondolin@defaccent{purple}{8F3F71}{D3869B}
 \gondolin@defaccent{gray}{504945}{BDAE93}
+\gondolin@defaccent{amber}{A8650F}{D9A24E}   % Star Atlas ochre / amber
 \ifcsname gondolin@acc@\gondolin@accent\endcsname
   \csname gondolin@acc@\gondolin@accent\endcsname
 \else
   \PackageWarning{beamerthemeGondolin}{Unknown accent `\gondolin@accent'; using indigo}%
   \csname gondolin@acc@indigo\endcsname
+\fi
+\colorlet{gondolin-accent-onlight}{gondolin-accent}
+%% On a dark canvas every slide is "on dark", so use the on-dark accent.
+\ifgondolin@dark \colorlet{gondolin-accent}{gondolin-accent-light}\fi
+
+%% Accent on the title, divider and standout slides: those are dark in a
+%% light deck and light in a `dark` deck, so they take the opposite accent.
+\ifgondolin@dark
+  \colorlet{gondolin-feature-accent}{gondolin-accent-onlight}
+\else
+  \colorlet{gondolin-feature-accent}{gondolin-accent-light}
 \fi
 
 \setbeamercolor*{structure}{fg=gondolin-strong,bg=gondolin-latte}
@@ -159,7 +204,7 @@
 \setbeamercolor*{background canvas}{bg=gondolin-latte}
 \setbeamercolor*{alerted text}{fg=gondolin-offfg}
 \setbeamercolor*{example text}{fg=gondolin-offfg}
-\setbeamercolor*{inverted text}{fg=gondolin-latte,bg=gondolin-night}
+\setbeamercolor*{inverted text}{fg=gondolin-ondark,bg=gondolin-night}
 
 \setbeamercolor*{title in head/foot}{fg=gondolin-muted}
 \setbeamercolor*{section in head/foot}{fg=gondolin-strong}
@@ -172,9 +217,9 @@
 
 \setbeamercolor*{block title}{fg=gondolin-strong,bg=gondolin-parchment}
 \setbeamercolor*{block body}{fg=gondolin-fg,bg=gondolin-card}
-\setbeamercolor*{block title alerted}{fg=gondolin-latte,bg=gondolin-red}
+\setbeamercolor*{block title alerted}{fg=gondolin-onaccent,bg=gondolin-red}
 \setbeamercolor*{block body alerted}{fg=gondolin-fg,bg=gondolin-card}
-\setbeamercolor*{block title example}{fg=gondolin-latte,bg=gondolin-accent}
+\setbeamercolor*{block title example}{fg=gondolin-onaccent,bg=gondolin-accent}
 \setbeamercolor*{block body example}{fg=gondolin-fg,bg=gondolin-card}
 
 \setbeamercolor*{item}{fg=gondolin-accent}
@@ -194,7 +239,7 @@
 %% ---------------------------------------------------------------- outer: headline
 %% One line: "SECTION > Subsection" flush left, short title flush right,
 %% then a thin light rule. Empty parts (no section yet, no subsection) are
-%% skipped, so the line never shows a dangling separator.
+%% skipped
 \newcommand\gondolin@crumbsep{\hspace{.45em}{\color{gondolin-muted}$\rangle$}\hspace{.45em}}
 \defbeamertemplate*{headline}{Gondolin}{%
   \begin{beamercolorbox}[wd=\paperwidth,ht=3.8ex,dp=1.3ex,
@@ -220,7 +265,7 @@
 
 %% ---------------------------------------------------------------- outer: footline
 %% "n / N", where N counts only the main talk (read from the .aux file, so
-%% it is right from the second run). Addendum show "Backup k".
+%% it is right from the second run)
 \providecommand\gondolin@maintotal{\inserttotalframenumber}
 \def\gondolin@mainlast{0}
 \defbeamertemplate*{footline}{Gondolin}{%
@@ -279,9 +324,9 @@
 
 \newcommand\gondolin@darkframe{%
   \setbeamercolor{background canvas}{bg=gondolin-night}%
-  \setbeamercolor{normal text}{fg=gondolin-latte,bg=gondolin-night}%
+  \setbeamercolor{normal text}{fg=gondolin-ondark,bg=gondolin-night}%
   \setbeamercolor{footline}{fg=gondolin-night-dim}%
-  \setbeamercolor{alerted text}{fg=gondolin-accent-light}%
+  \setbeamercolor{alerted text}{fg=gondolin-feature-accent}%
   \setbeamertemplate{headline}{}%
   \usebeamercolor[fg]{normal text}}
 
@@ -347,7 +392,7 @@
     \setbeamertemplate{footline}{}%
     \begin{frame}[noframenumbering]
       \vfill
-      {\usebeamerfont{divider label}\color{gondolin-accent-light}#1\par}%
+      {\usebeamerfont{divider label}\color{gondolin-feature-accent}#1\par}%
       \vskip.5ex
       {\usebeamerfont{divider title}\raggedright #2\par}%
       \vskip1.2cm
